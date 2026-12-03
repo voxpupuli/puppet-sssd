@@ -13,6 +13,11 @@ describe 'sssd::base_config' do
       facts[:os]['release']['major'] == '26.04'
   end
 
+  def sles15?
+    facts[:os]['name'] == 'SLES' &&
+      facts[:os]['release']['major'] == '15'
+  end
+
   def sles16?
     facts[:os]['name'] == 'SLES' &&
       facts[:os]['release']['major'] == '16'
@@ -25,21 +30,21 @@ describe 'sssd::base_config' do
   end
 
   def expected_group
-    (rhel10? || ubuntu26? || sles16?) ? 'sssd' : 'root'
+    (rhel10? || ubuntu26? || sles15? || sles16?) ? 'sssd' : 'root'
   end
 
   def expected_dir_mode
-    (rhel10? || ubuntu26? || sles16? || debian13?) ? '0750' : '0600'
+    (rhel10? || ubuntu26? || sles15? || sles16? || debian13?) ? '0750' : '0600'
   end
 
   def expected_file_mode
-    (rhel10? || ubuntu26? || sles16? || debian13?) ? '0640' : '0600'
+    (rhel10? || ubuntu26? || sles15? || sles16? || debian13?) ? '0640' : '0600'
   end
 
   def expected_pki_mode
     if rhel10? || sles16? || debian13?
       '0750'
-    elsif ubuntu26?
+    elsif ubuntu26? || sles15?
       '0751'
     else
       '0711'

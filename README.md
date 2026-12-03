@@ -164,7 +164,9 @@ debug=0
 
 Newer versions of sssd runs as user sssd instead of root.
 
-On Enterprise Linux 10 (RHEL, CentOS Stream, Rocky, AlmaLinux and Oracle Linux), the module defaults already match the permissions shipped by the `sssd-common` package, so no extra configuration is needed. The same applies to SLES 16.
+On Enterprise Linux 10 (RHEL, CentOS Stream, Rocky, AlmaLinux and Oracle Linux), the module defaults already match the permissions shipped by the `sssd-common` package, so no extra configuration is needed. The same applies to SLES 15 and SLES 16.
+
+The SLES 15 defaults assume SP6 or newer with sssd 2.10. On older service packs, sssd runs as root and there is no `sssd` group, so set `sssd::advanced_permissions: false` and `sssd::pki_group: root`.
 
 On Debian 13, sssd still runs as root, but `sssd.service` resets `/etc/sssd` to `root:root` and adds group read at every start. The module defaults match those permissions so Puppet does not keep reverting them.
 
