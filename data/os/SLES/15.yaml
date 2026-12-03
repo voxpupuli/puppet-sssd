@@ -1,0 +1,8 @@
+---
+# SLES 15 SP6 and newer ship sssd >= 2.10, which runs as the unprivileged
+# `sssd` user. sssd.service resets /etc/sssd to root:sssd and adds group
+# read/execute at every start, so match that to keep Puppet and the service
+# from changing each other's permissions.
+sssd::pki_group: sssd
+sssd::pki_mode: '0751'
+sssd::advanced_permissions: true
