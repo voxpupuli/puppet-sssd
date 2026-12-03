@@ -13,6 +13,11 @@ describe 'sssd::base_config' do
       facts[:os]['release']['major'] == '26.04'
   end
 
+  def sles16?
+    facts[:os]['name'] == 'SLES' &&
+      facts[:os]['release']['major'] == '16'
+  end
+
   # Debian 13's sssd.service resets /etc/sssd to root:root and adds group read at every start
   def debian13?
     facts[:os]['name'] == 'Debian' &&
@@ -20,19 +25,19 @@ describe 'sssd::base_config' do
   end
 
   def expected_group
-    (rhel10? || ubuntu26?) ? 'sssd' : 'root'
+    (rhel10? || ubuntu26? || sles16?) ? 'sssd' : 'root'
   end
 
   def expected_dir_mode
-    (rhel10? || ubuntu26? || debian13?) ? '0750' : '0600'
+    (rhel10? || ubuntu26? || sles16? || debian13?) ? '0750' : '0600'
   end
 
   def expected_file_mode
-    (rhel10? || ubuntu26? || debian13?) ? '0640' : '0600'
+    (rhel10? || ubuntu26? || sles16? || debian13?) ? '0640' : '0600'
   end
 
   def expected_pki_mode
-    if rhel10? || debian13?
+    if rhel10? || sles16? || debian13?
       '0750'
     elsif ubuntu26?
       '0751'
@@ -41,7 +46,13 @@ describe 'sssd::base_config' do
     end
   end
 
-  on_supported_os.each do |os, os_facts|
+  # FacterDB has no SLES 16 factset yet, so derive one from SLES 15
+  sles16_facts = on_supported_os(supported_os: [{ 'operatingsystem' => 'SLES', 'operatingsystemrelease' => ['15'] }]).to_h do |os, os_facts|
+    release = { 'major' => '16', 'minor' => '0', 'full' => '16.0' }
+    [os.sub('15', '16'), os_facts.merge(os: os_facts[:os].merge('release' => release))]
+  end
+
+  on_supported_os.merge(sles16_facts).each do |os, os_facts|
     context "on #{os}" do
       let(:facts) { os_facts }
 
